@@ -1,6 +1,6 @@
 // Tiene una copia dell'app sul telefono, così si apre anche senza internet.
 // Con la rete prende sempre i file nuovi; senza, usa la copia. I dati non passano da qui.
-const COPIA = "arceus-iphone-2";
+const COPIA = "arceus-iphone-3";
 const FILE = ["./", "index.html", "style.css", "iphone.css", "dati-finti.js", "archivio.js", "sincronia.js", "tema.js", "app.js", "iphone.js",
   "manifest.webmanifest", "arceus.svg", "apple-touch-icon.png"];
 

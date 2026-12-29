@@ -6,8 +6,8 @@
 const sincronia = (() => {
   const API = "https://api.github.com";
   const REPO = "isybey/arceus-dati";
-  // I dati di prova hanno un file loro: non si mescolano mai con quelli veri (arceus.json).
-  const FILE = "prova.json";
+  // I dati di prova stavano in un file loro (prova.json): non si mescolano mai con questi.
+  const FILE = "arceus.json";
   const CHIAVE = "arceus-chiave-github";
   const DA_INVIARE = "arceus-da-inviare";
   const ULTIMA = "arceus-ultima-sincronia";
@@ -18,6 +18,11 @@ const sincronia = (() => {
   let timer = null;
   let problema = "";
   let avvisa = () => {};
+
+  // Passaggio dai dati di prova a quelli veri: la copia di prova sul telefono non serve più.
+  if (localStorage.getItem("arceus-dati:prova.json")) {
+    for (const k of ["arceus-dati:prova.json", DA_INVIARE, ULTIMA]) localStorage.removeItem(k);
+  }
 
   class Errore extends Error {}
 

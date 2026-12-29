@@ -54,9 +54,10 @@ function testoSincronia() {
   if (sincronia.inCorso) return "Sincronizzo…";
   if (sincronia.problema) return `${sincronia.problema}${sincronia.daInviare ? " · modifiche da inviare" : ""}`;
   if (sincronia.daInviare) return "Modifiche da inviare";
+  if (!sincronia.ultima) return "In attesa dei dati…";
   const quando = new Date(sincronia.ultima);
   const oggi = iso(quando) === iso(new Date());
-  return `✓ Sincronizzato ${oggi ? `alle ${formatoOra.format(quando)}` : formatoGiornoOra.format(quando)} · dati finti`;
+  return `✓ Sincronizzato ${oggi ? `alle ${formatoOra.format(quando)}` : formatoGiornoOra.format(quando)}`;
 }
 
 function disegnaCollegamento() {

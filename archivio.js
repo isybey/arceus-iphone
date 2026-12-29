@@ -45,7 +45,8 @@ const archivio = (() => {
     unisci,
     async leggi() {
       let dati = dalTelefono();
-      if (!dati && sincronia.collegata()) throw new Error("dati mancanti");
+      // Collegato ma ancora senza copia: arriva con la prima sincronizzazione.
+      if (!dati && sincronia.collegata()) return archivio.locale();
       if (!dati) { dati = datiFinti(); sulTelefono(dati); }
       return dati;
     },
