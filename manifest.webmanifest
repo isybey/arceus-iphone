@@ -1,0 +1,14 @@
+{
+  "name": "Arceus",
+  "short_name": "Arceus",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17171A",
+  "theme_color": "#17171A",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "arceus.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

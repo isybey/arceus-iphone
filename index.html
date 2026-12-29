@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arceus</title>
+  <link rel="icon" href="arceus.svg" type="image/svg+xml">
+  <!-- Aggiunta alla schermata Home dell'iPhone: icona, nome, apertura a tutto schermo. -->
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Arceus">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F3F3F5">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="iphone.css">
+  <!-- Tema dell'iPhone, messo prima che la pagina si disegni. -->
+  <script>if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("scuro");</script>
+</head>
+<body>
+  <div class="app">
+    <header class="barra">
+      <div class="mese-nav">
+        <button class="btn-icona" id="mese-prec" title="Mese precedente" aria-label="Mese precedente">‹</button>
+        <h1 class="mese-titolo" id="mese-titolo"></h1>
+        <button class="btn-icona" id="mese-succ" title="Mese successivo" aria-label="Mese successivo">›</button>
+        <button class="btn" id="vai-oggi" title="Torna a oggi (T)">Oggi</button>
+      </div>
+
+      <div class="marchio">
+        <img src="arceus.svg" alt="">
+        <span>Arceus</span>
+      </div>
+
+      <div class="destra">
+        <button class="btn" id="apri-piano" title="Piano dei contenuti da mandare a un cliente">Piano</button>
+        <button class="btn" id="apri-clienti" title="Aggiungi o modifica i clienti">Clienti</button>
+        <button class="btn btn-primario" id="nuovo" title="Nuovo contenuto (N)">+ Nuovo</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="calendario" aria-label="Calendario">
+        <div class="filtri" id="filtri" role="tablist" aria-label="Cliente"></div>
+        <div class="settimana-testa" id="settimana-testa"></div>
+        <div class="griglia" id="griglia"></div>
+      </section>
+
+      <aside class="pannello" aria-live="polite">
+        <div class="pannello-testa">
+          <div class="etichetta" id="giorno-etichetta"></div>
+          <h2 id="giorno-titolo"></h2>
+          <div class="riepilogo" id="giorno-riepilogo"></div>
+        </div>
+        <div class="pannello-corpo" id="giorno-corpo"></div>
+        <div class="pannello-piede">
+          <button class="btn btn-largo" id="aggiungi-giorno">+ Aggiungi a questo giorno</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="prova">Versione di prova · dati finti <button type="button" id="ricomincia-prova">Ricomincia</button></footer>
+  </div>
+
+  <dialog id="editor">
+    <form method="dialog" id="modulo">
+      <div class="dialog-testa">
+        <h3 id="editor-titolo">Nuovo contenuto</h3>
+      </div>
+      <div class="campi">
+        <label>Titolo
+          <input name="titolo" required placeholder="Es. Reel dietro le quinte" autocomplete="off">
+        </label>
+        <div class="campo">
+          <span class="campo-nome">Cliente</span>
+          <div class="scelte" id="scelta-cliente"></div>
+        </div>
+        <div class="riga">
+          <label>Giorno <input type="date" name="data" required></label>
+          <label>Ora <input type="time" name="ora"></label>
+        </div>
+        <div class="campo">
+          <span class="campo-nome">Piattaforme</span>
+          <div class="scelte" id="scelta-piattaforme"></div>
+        </div>
+        <div class="campo" id="campo-uscite" hidden>
+          <span class="campo-nome">Uscita per piattaforma</span>
+          <div class="uscite" id="uscite"></div>
+        </div>
+        <div class="riga">
+          <label>Formato <select name="formato" id="scelta-formato"></select></label>
+          <label>Stato <select name="stato" id="scelta-stato"></select></label>
+        </div>
+        <div class="campo">
+          <div class="campo-testa">
+            <label for="campo-caption">Caption</label>
+            <button type="button" class="link-tag" id="apri-tag">@ Tag persone</button>
+          </div>
+          <textarea name="caption" id="campo-caption" rows="5" placeholder="Testo del post"></textarea>
+        </div>
+        <label>Hashtag
+          <input name="hashtag" placeholder="#esempio #brand" autocomplete="off">
+        </label>
+        <label>Link ai media
+          <input name="media" placeholder="https://drive.google.com/…" autocomplete="off">
+        </label>
+        <label>Note
+          <textarea name="note" rows="2" placeholder="Promemoria, riferimenti, chi deve approvare…"></textarea>
+        </label>
+      </div>
+      <div class="dialog-piede">
+        <button type="button" class="btn btn-elimina" id="elimina">Elimina</button>
+        <div class="dialog-azioni">
+          <button type="button" class="btn" id="annulla">Annulla</button>
+          <button type="submit" class="btn btn-primario">Salva</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="clienti">
+    <form method="dialog" id="modulo-clienti">
+      <div class="dialog-testa">
+        <h3>Clienti</h3>
+        <p class="dialog-sotto">Nome e colore di ogni cliente. Un cliente con contenuti non si può eliminare.</p>
+      </div>
+      <div class="elenco-clienti" id="elenco-clienti"></div>
+      <div class="clienti-aggiungi">
+        <button type="button" class="btn" id="aggiungi-cliente">+ Aggiungi cliente</button>
+      </div>
+      <p class="errore" id="clienti-errore" hidden></p>
+      <div class="dialog-piede">
+        <div class="dialog-azioni">
+          <button type="button" class="btn" id="annulla-clienti">Annulla</button>
+          <button type="submit" class="btn btn-primario">Salva</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="piano" class="dialog-largo">
+    <form method="dialog" id="modulo-piano">
+      <div class="dialog-testa">
+        <h3>Piano per il cliente</h3>
+        <p class="dialog-sotto">I contenuti di un cliente in un periodo, da mandargli per l'approvazione.</p>
+      </div>
+      <div class="campi">
+        <div class="campo">
+          <span class="campo-nome">Cliente</span>
+          <div class="scelte" id="piano-cliente"></div>
+        </div>
+        <div class="campo">
+          <span class="campo-nome">Periodo</span>
+          <div class="scelte">
+            <button type="button" class="scelta" data-periodo="settimana">Questa settimana</button>
+            <button type="button" class="scelta" data-periodo="prossima-settimana">Prossima settimana</button>
+            <button type="button" class="scelta" data-periodo="mese">Questo mese</button>
+            <button type="button" class="scelta" data-periodo="prossimo-mese">Prossimo mese</button>
+          </div>
+        </div>
+        <div class="riga">
+          <label>Dal <input type="date" name="dal" required></label>
+          <label>Al <input type="date" name="al" required></label>
+        </div>
+        <div class="campo">
+          <span class="campo-nome">Includi</span>
+          <div class="scelte">
+            <label class="scelta"><input type="checkbox" name="caption" checked>Caption</label>
+            <label class="scelta"><input type="checkbox" name="hashtag" checked>Hashtag</label>
+            <label class="scelta"><input type="checkbox" name="stato">Stato di uscita</label>
+            <label class="scelta"><input type="checkbox" name="note">Note interne</label>
+          </div>
+        </div>
+        <div class="campo">
+          <span class="campo-nome">Anteprima</span>
+          <div class="piano-anteprima" id="piano-anteprima"></div>
+        </div>
+      </div>
+      <div class="dialog-piede">
+        <span class="piano-conteggio" id="piano-conteggio"></span>
+        <div class="dialog-azioni">
+          <button type="button" class="btn" id="annulla-piano">Chiudi</button>
+          <button type="button" class="btn" id="piano-copia" data-uscita-piano>Copia testo</button>
+          <button type="submit" class="btn btn-primario" data-uscita-piano>Crea PDF</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="persone" class="dialog-largo">
+    <form method="dialog" id="modulo-persone">
+      <div class="dialog-testa">
+        <h3>Tag persone</h3>
+        <p class="dialog-sotto">Le persone che tagghi nei post, un elenco per cliente. Spunta quelle che ti servono e
+          premi «Inserisci»: i loro tag entrano nel copy dove avevi il cursore.</p>
+      </div>
+      <div class="persone-clienti">
+        <div class="filtri" id="persone-clienti" role="tablist" aria-label="Elenco del cliente"></div>
+      </div>
+      <div class="persone-barra">
+        <input type="search" id="persone-cerca" placeholder="Cerca per nome, cognome o tag" autocomplete="off"
+               aria-label="Cerca persone">
+        <button type="button" class="btn" id="aggiungi-persona">+ Aggiungi persona</button>
+      </div>
+      <div class="elenco-persone">
+        <table class="tabella-persone">
+          <thead>
+            <tr><th class="col-scelta"></th><th>Nome</th><th>Cognome</th><th>Tag</th><th class="col-azioni"></th></tr>
+          </thead>
+          <tbody id="righe-persone"></tbody>
+        </table>
+        <p class="persone-vuoto" id="persone-vuoto" hidden></p>
+      </div>
+      <p class="errore" id="persone-errore" hidden></p>
+      <div class="dialog-piede">
+        <span class="piano-conteggio" id="persone-conteggio"></span>
+        <div class="dialog-azioni">
+          <button type="button" class="btn" id="annulla-persone">Annulla</button>
+          <button type="button" class="btn" id="salva-persone">Salva elenco</button>
+          <button type="submit" class="btn btn-primario" id="inserisci-persone">Inserisci</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="menu-contestuale" id="menu-contestuale" role="menu" hidden></div>
+
+  <div class="avviso" id="avviso" role="status"></div>
+
+  <div id="stampa"></div>
+
+  <script src="dati-finti.js"></script>
+  <script src="archivio.js"></script>
+  <script src="app.js"></script>
+  <script src="iphone.js"></script>
+</body>
+</html>

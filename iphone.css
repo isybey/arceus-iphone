@@ -1,0 +1,52 @@
+/* Arceus per iPhone — aggiunte allo stile di base (style.css resta quello del PC). */
+
+body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+body:has(dialog[open]) { overflow: hidden; }
+
+.prova {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.prova button { padding: 10px 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .app { min-height: 100dvh; grid-template-rows: auto 1fr auto; }
+
+  /* L'altezza la decide il modulo: senza questo scorrono in due e il piede si taglia. */
+  dialog { max-height: none; overflow: hidden; }
+
+  /* Bersagli comodi per il dito. */
+  .btn { min-height: 40px; }
+  .btn-icona { width: 40px; height: 40px; }
+  .filtro { min-height: 36px; }
+  .scelta { min-height: 38px; }
+  .segmento { min-height: 38px; }
+  .mini { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; font-size: 13px; }
+  .meta { align-items: center; gap: 6px; }
+  .chip { font-size: 12px; }
+  .chip.piatt { min-height: 34px; padding: 4px 12px; font-size: 12.5px; }
+  .link-tag { min-height: 36px; padding: 4px 10px; font-size: 13px; }
+  .campo-testa { align-items: center; }
+  .campione { width: 34px; height: 34px; }
+  .menu-contestuale button { min-height: 44px; }
+
+  /* Su iOS data e ora hanno una larghezza propria ed escono dal riquadro. */
+  .riga > label { min-width: 0; }
+  input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; min-height: 40px; }
+  input::-webkit-date-and-time-value { text-align: left; }
+
+  .avviso { bottom: calc(24px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); }
+}
+
+/* Il piano per il cliente si stampa dalla pagina stessa: dalla schermata Home
+   iOS non apre finestre nuove in modo affidabile. */
+#stampa { display: none; }
+@media print {
+  html, body { height: auto; overflow: visible !important; background: #fff !important; }
+  body > *:not(#stampa) { display: none !important; }
+  #stampa { display: block; }
+}
