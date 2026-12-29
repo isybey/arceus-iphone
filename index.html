@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- La pagina parla solo con sé stessa e con GitHub, ed esegue solo i suoi file. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
   <title>Arceus</title>
   <link rel="icon" href="arceus.svg" type="image/svg+xml">
   <!-- Aggiunta alla schermata Home dell'iPhone: icona, nome, apertura a tutto schermo. -->
@@ -16,7 +19,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="iphone.css">
   <!-- Tema dell'iPhone, messo prima che la pagina si disegni. -->
-  <script>if (matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("scuro");</script>
+  <script src="tema.js"></script>
 </head>
 <body>
   <div class="app">
@@ -60,7 +63,11 @@
       </aside>
     </main>
 
-    <footer class="prova">Versione di prova · dati finti <button type="button" id="ricomincia-prova">Ricomincia</button></footer>
+    <footer class="prova">
+      <span id="stato-sincronia" role="status"></span>
+      <button type="button" id="apri-collegamento">Collega al PC</button>
+      <button type="button" id="ricomincia-prova">Ricomincia</button>
+    </footer>
   </div>
 
   <dialog id="editor">
@@ -224,6 +231,29 @@
     </form>
   </dialog>
 
+  <dialog id="collegamento">
+    <form method="dialog" id="modulo-collegamento">
+      <div class="dialog-testa">
+        <h3>Collegamento</h3>
+        <p class="dialog-sotto" id="collegamento-testo"></p>
+      </div>
+      <div class="campi">
+        <label id="campo-chiave">Chiave di GitHub
+          <input type="password" name="chiave" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <button type="button" class="btn btn-largo" id="sincronizza-ora">Sincronizza ora</button>
+        <button type="button" class="btn btn-largo btn-elimina" id="scollega">Scollega questo telefono</button>
+      </div>
+      <p class="errore" id="collegamento-errore" role="alert" hidden></p>
+      <div class="dialog-piede">
+        <div class="dialog-azioni">
+          <button type="button" class="btn" id="chiudi-collegamento">Chiudi</button>
+          <button type="submit" class="btn btn-primario" id="collega-ora">Collega</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
   <div class="menu-contestuale" id="menu-contestuale" role="menu" hidden></div>
 
   <div class="avviso" id="avviso" role="status"></div>
@@ -231,6 +261,7 @@
   <div id="stampa"></div>
 
   <script src="dati-finti.js"></script>
+  <script src="sincronia.js"></script>
   <script src="archivio.js"></script>
   <script src="app.js"></script>
   <script src="iphone.js"></script>

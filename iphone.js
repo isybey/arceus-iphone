@@ -43,3 +43,84 @@ if ("serviceWorker" in navigator && window.isSecureContext && location.protocol 
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 navigator.storage?.persist?.().catch(() => {});
+
+// ---------- Collegamento con il PC ----------
+
+const formatoOra = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" });
+const formatoGiornoOra = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+function testoSincronia() {
+  if (!sincronia.collegata()) return "Non collegato · dati finti";
+  if (sincronia.inCorso) return "Sincronizzo…";
+  if (sincronia.problema) return `${sincronia.problema}${sincronia.daInviare ? " · modifiche da inviare" : ""}`;
+  if (sincronia.daInviare) return "Modifiche da inviare";
+  const quando = new Date(sincronia.ultima);
+  const oggi = iso(quando) === iso(new Date());
+  return `✓ Sincronizzato ${oggi ? `alle ${formatoOra.format(quando)}` : formatoGiornoOra.format(quando)} · dati finti`;
+}
+
+function disegnaCollegamento() {
+  const si = sincronia.collegata();
+  $("stato-sincronia").textContent = testoSincronia();
+  $("apri-collegamento").textContent = si ? "Collegamento" : "Collega al PC";
+  $("ricomincia-prova").hidden = si;
+  $("collegamento-testo").textContent = si ? testoSincronia()
+    : "Incolla la chiave che apre solo il repository arceus-dati. Resta su questo telefono e i dati finti di partenza vengono sostituiti da quelli del repository.";
+  $("campo-chiave").hidden = $("collega-ora").hidden = si;
+  $("sincronizza-ora").hidden = $("scollega").hidden = !si;
+}
+
+function erroreCollegamento(testo) {
+  $("collegamento-errore").textContent = testo;
+  $("collegamento-errore").hidden = !testo;
+}
+
+// Rilegge tutto anche a finestra aperta: serve solo quando cambia la fonte dei dati.
+async function cambiaFonte() {
+  stato.filtro = "tutti";
+  await ricaricaDati();
+}
+
+sincronia.suCambio(() => {
+  disegnaCollegamento();
+  controllaVersione();
+});
+$("apri-collegamento").onclick = () => {
+  erroreCollegamento("");
+  disegnaCollegamento();
+  $("collegamento").showModal();
+};
+$("chiudi-collegamento").onclick = () => $("collegamento").close();
+$("collegamento").addEventListener("close", () => { $("modulo-collegamento").elements.chiave.value = ""; controllaVersione(); });
+$("modulo-collegamento").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (sincronia.collegata() || $("collega-ora").disabled) return;
+  erroreCollegamento("");
+  $("collega-ora").disabled = true;
+  try {
+    await sincronia.collega($("modulo-collegamento").elements.chiave.value);
+    await cambiaFonte();
+    $("collegamento").close();
+    avviso("Telefono collegato");
+  } catch (errore) {
+    erroreCollegamento(`${errore.message}.`);
+  } finally {
+    $("collega-ora").disabled = false;
+  }
+});
+$("sincronizza-ora").onclick = () => sincronia.adesso();
+$("scollega").onclick = async () => {
+  if (!confirm(sincronia.daInviare
+    ? "Ci sono modifiche non ancora inviate: scollegando si perdono. Scollegare lo stesso?"
+    : "Togliere la chiave e la copia dei dati da questo telefono? Nel repository resta tutto.")) return;
+  sincronia.scollega();
+  await cambiaFonte();
+  $("collegamento").close();
+};
+
+// Quando: all'apertura, tornando sull'app, quando torna la rete e ogni minuto mentre è aperta.
+disegnaCollegamento();
+sincronia.adesso();
+document.addEventListener("visibilitychange", () => { if (!document.hidden || sincronia.daInviare) sincronia.adesso(); });
+window.addEventListener("online", () => sincronia.adesso());
+setInterval(() => { if (!document.hidden) sincronia.adesso(); }, 60_000);

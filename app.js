@@ -180,7 +180,8 @@ async function ricaricaDati() {
 // secondi, e ogni volta che si torna sulla pagina, si chiede la versione del file.
 let versioneVista = null;
 async function controllaVersione() {
-  if (nativo || document.hidden) return;
+  // Con una finestra aperta si aspetta: i dati non devono cambiare sotto a quello che stai scrivendo.
+  if (nativo || document.hidden || document.querySelector("dialog[open]")) return;
   try {
     const versione = await archivio.versione();
     if (versioneVista !== null && versione !== versioneVista) await ricaricaDati();
@@ -538,7 +539,9 @@ async function salvaEditor(evento) {
 
   if (stato.inModifica) {
     const i = stato.dati.contenuti.findIndex((c) => c.id === stato.inModifica);
-    stato.dati.contenuti[i] = { ...stato.dati.contenuti[i], ...valori, modificato: adesso() };
+    if (i >= 0) stato.dati.contenuti[i] = { ...stato.dati.contenuti[i], ...valori, modificato: adesso() };
+    // Eliminato da un altro dispositivo mentre lo modificavi: la tua modifica è più recente e lo tiene.
+    else stato.dati.contenuti.push({ id: stato.inModifica, creato: adesso(), ...valori, modificato: adesso() });
   } else {
     stato.dati.contenuti.push({ id: nuovoId(), creato: adesso(), ...valori, modificato: adesso() });
   }

@@ -1,19 +1,20 @@
 // Arceus per iPhone — dove stanno i dati.
 // Qui non c'è il server del PC: i dati stanno nella memoria del browser di questo telefono.
-// app.js usa solo leggi(), versione() e scrivi(): la futura sincronizzazione si aggiunge qui.
+// app.js usa solo leggi(), versione() e scrivi(). Se il telefono è collegato (sincronia.js) i dati
+// sono la copia di quelli del repository privato; se no, i dati finti di prova.
 
 const archivio = (() => {
-  const CHIAVE = "arceus-prova-dati";
+  const chiaveDati = () => (sincronia.collegata() ? `arceus-dati:${sincronia.FILE}` : "arceus-prova-dati");
   const CHIAVE_VERSIONE = "arceus-prova-versione";
 
   function dalTelefono() {
-    const testo = localStorage.getItem(CHIAVE);
+    const testo = localStorage.getItem(chiaveDati());
     return testo ? JSON.parse(testo) : null;
   }
 
   function sulTelefono(dati) {
-    localStorage.setItem(CHIAVE, JSON.stringify(dati));
-    localStorage.setItem(CHIAVE_VERSIONE, String(Date.now()));
+    localStorage.setItem(chiaveDati(), JSON.stringify(dati));
+    localStorage.setItem(CHIAVE_VERSIONE, `${Date.now()}-${Math.random()}`);
   }
 
   // Stesse regole di unisci() in server.py: per ogni voce vince il "modificato" più recente.
@@ -44,6 +45,7 @@ const archivio = (() => {
     unisci,
     async leggi() {
       let dati = dalTelefono();
+      if (!dati && sincronia.collegata()) throw new Error("dati mancanti");
       if (!dati) { dati = datiFinti(); sulTelefono(dati); }
       return dati;
     },
@@ -51,8 +53,14 @@ const archivio = (() => {
     async scrivi(dati) {
       const uniti = unisci(dati, dalTelefono());
       sulTelefono(uniti);
+      sincronia.modificato();
       return uniti;
     },
+    // Per sincronia.js.
+    locale: () => dalTelefono() || { clienti: [], contenuti: [], persone: [], eliminati: {} },
+    accogli(dati) { sulTelefono(unisci(dati, dalTelefono())); },
+    sostituisci(dati) { sulTelefono(dati); },
+    dimentica() { localStorage.removeItem(chiaveDati()); },
     ricomincia() { sulTelefono(datiFinti()); },
   };
 })();
